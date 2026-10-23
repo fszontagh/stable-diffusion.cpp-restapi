@@ -126,6 +126,12 @@ async function applyChanges() {
     if (loadedComponents.value?.controlnet) {
       params.controlnet = loadedComponents.value.controlnet
     }
+    // Slots the panel has no picker for must survive the reload too.
+    const extra = loadedComponents.value as unknown as Record<string, string | null | undefined> | undefined
+    for (const k of ['llm_vision', 'tokenizer', 'embeddings_connectors', 'audio_vae', 'clip_vision', 'motion_module'] as const) {
+      const v = extra?.[k]
+      if (typeof v === 'string' && v) (params as unknown as Record<string, string>)[k] = v
+    }
 
     await api.loadModel(params)
     store.showToast('Model components updated', 'success')

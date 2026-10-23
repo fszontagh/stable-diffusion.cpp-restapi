@@ -1046,6 +1046,28 @@ function normalizeLegacyLoadOptions(input: unknown): LoadModelParams['options'] 
   return opts as LoadModelParams['options']
 }
 
+// Every component slot the load API accepts. A job snapshot lists what was
+// loaded (including tokenizer, connectors, taesd...); copying only a few
+// slots made reloads of LLaDA / LTXAV models fail for the missing files.
+const RELOAD_COMPONENT_KEYS = [
+  'vae', 'clip_l', 'clip_g', 'clip_vision', 't5xxl', 'controlnet', 'ip_adapter',
+  'motion_module', 'llm', 'llm_vision', 'tokenizer', 'embeddings_connectors',
+  'audio_vae', 'taesd', 'uncond_diffusion_model', 'high_noise_diffusion_model',
+  'photo_maker',
+] as const
+
+function applyLoadedComponents(
+  target: LoadModelParams,
+  loaded: Record<string, string | null | undefined> | undefined
+) {
+  if (!loaded) return
+  const dst = target as unknown as Record<string, string>
+  for (const k of RELOAD_COMPONENT_KEYS) {
+    const v = loaded[k]
+    if (typeof v === 'string' && v) dst[k] = v
+  }
+}
+
 // Reads the job's recorded components + load_options and hands them to
 // /models/load. Failures surface as a toast — the form is already
 // populated from navigateWithSettings, so the user can retry the load
@@ -1078,16 +1100,7 @@ async function loadModelInBackground(job: Job) {
       model_name: settings.model_name,
       model_type: settings.model_type === 'diffusion' ? 'diffusion' : 'checkpoint',
     }
-    if (settings.loaded_components) {
-      const lc = settings.loaded_components
-      if (lc.vae) loadParams.vae = lc.vae
-      if (lc.clip_l) loadParams.clip_l = lc.clip_l
-      if (lc.clip_g) loadParams.clip_g = lc.clip_g
-      if (lc.t5xxl) loadParams.t5xxl = lc.t5xxl
-      if (lc.controlnet) loadParams.controlnet = lc.controlnet
-      if (lc.llm) loadParams.llm = lc.llm
-      if (lc.llm_vision) loadParams.llm_vision = lc.llm_vision
-    }
+    applyLoadedComponents(loadParams, settings.loaded_components)
     if (settings.load_options) {
       loadParams.options = normalizeLegacyLoadOptions(settings.load_options)
     }
@@ -1190,16 +1203,7 @@ async function loadModelAndRestart() {
       model_type: settings.model_type === 'diffusion' ? 'diffusion' : 'checkpoint'
     }
 
-    // Add components if they were used
-    if (settings.loaded_components) {
-      if (settings.loaded_components.vae) loadParams.vae = settings.loaded_components.vae
-      if (settings.loaded_components.clip_l) loadParams.clip_l = settings.loaded_components.clip_l
-      if (settings.loaded_components.clip_g) loadParams.clip_g = settings.loaded_components.clip_g
-      if (settings.loaded_components.t5xxl) loadParams.t5xxl = settings.loaded_components.t5xxl
-      if (settings.loaded_components.controlnet) loadParams.controlnet = settings.loaded_components.controlnet
-      if (settings.loaded_components.llm) loadParams.llm = settings.loaded_components.llm
-      if (settings.loaded_components.llm_vision) loadParams.llm_vision = settings.loaded_components.llm_vision
-    }
+    applyLoadedComponents(loadParams, settings.loaded_components)
 
     // Add load options if stored (critical for correct VRAM usage and behavior).
     // Run them through the legacy-compat normalizer so pre-#11a4228 snapshots
