@@ -945,6 +945,16 @@ DownloadResult DownloadManager::download_from_huggingface(
         result = download_file(download_url, dest_dir, basename, progress_callback,
                                /*allow_any_extension=*/is_tokenizer_json);
 
+        // Gated repos answer 401 (no token) or 403 (token whose account has not
+        // accepted the repo's terms). Say what to do instead of a bare status.
+        if (!result.success &&
+            (result.error_message.find("HTTP 401") != std::string::npos ||
+             result.error_message.find("HTTP 403") != std::string::npos)) {
+            result.error_message += ". This looks like a gated repository: open https://huggingface.co/" + repo_id +
+                                    ", accept its terms while logged in as the owner of the Hugging Face token set"
+                                    " in Settings (401 = no token set, 403 = terms not accepted for that account), then retry";
+        }
+
         if (result.success) {
             result.metadata = {
                 {"source", "huggingface"},

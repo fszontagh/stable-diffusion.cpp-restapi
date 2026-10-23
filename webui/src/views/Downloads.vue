@@ -406,7 +406,7 @@ function isQuantized(entry: ArchitectureDownload): boolean {
   return f.endsWith('.gguf') || /fp8|nf4/.test(f)
 }
 function isGated(entry: ArchitectureDownload): boolean {
-  return /\bgated\b/i.test(entry.notes ?? '')
+  return /\bgated\b/i.test(entry.notes ?? '') || gatedProbe.value.has(entryKey(entry))
 }
 function formatBadge(entry: ArchitectureDownload): string {
   if (entry.bundle === 'directory') return 'full repo'
@@ -438,6 +438,9 @@ function entryPathLabel(entry: ArchitectureDownload): string {
 // Per-entry remote size cache. Value shape: bytes = number (resolved),
 // null = "we tried and got nothing", undefined key = not fetched yet.
 const sizePreviews = ref<Map<string, number | null>>(new Map())
+// Entries whose source answered 401/403 to the size probe: gated, a token
+// (and accepted terms) is needed even if the catalog notes do not say so.
+const gatedProbe = ref<Set<string>>(new Set())
 const sizeLoading = ref<Set<string>>(new Set())
 
 function entryKey(entry: ArchitectureDownload): string {
@@ -467,7 +470,12 @@ async function fetchEntrySize(entry: ArchitectureDownload): Promise<void> {
     // browsers automatically follow so we read the final response's
     // headers via fetch().
     const res = await fetch(url, { method: 'HEAD', mode: 'cors' })
-    const raw = res.headers.get('x-linked-size') ?? res.headers.get('content-length')
+    // An error response has a Content-Length too (a gated file answers with
+    // a 134-byte 401 body), which used to show up as the file size.
+    if (res.status === 401 || res.status === 403) {
+      gatedProbe.value = new Set(gatedProbe.value).add(key)
+    }
+    const raw = res.ok ? (res.headers.get('x-linked-size') ?? res.headers.get('content-length')) : null
     const bytes = raw ? parseInt(raw, 10) : NaN
     const next = new Map(sizePreviews.value)
     next.set(key, Number.isFinite(bytes) && bytes > 0 ? bytes : null)
