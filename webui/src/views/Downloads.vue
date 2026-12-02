@@ -627,7 +627,7 @@ async function downloadArchEntry(preset: ArchitecturePreset, entry: Architecture
           <p class="arch-id-line">
             <code class="arch-id">{{ openPreset.id }}</code>
             <span v-if="openPreset.videoModel" class="tag">video</span>
-            <span v-if="openPreset.imageEditMode" class="tag" :title="'Image edit via ' + openPreset.imageEditMode">edit: {{ openPreset.imageEditMode === 'ref_images' ? 'reference image' : 'init image' }}</span>
+            <span v-if="openPreset.imageEditMode && openPreset.imageEditMode !== 'none'" class="tag" :title="'Image edit via ' + openPreset.imageEditMode">edit: {{ openPreset.imageEditMode === 'ref_images' ? 'reference image' : 'init image' }}</span>
           </p>
           <p v-if="openPreset.description" class="arch-description">{{ openPreset.description }}</p>
 

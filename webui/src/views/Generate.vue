@@ -942,6 +942,11 @@ const currentArchPreset = computed(() =>
 // can see it exists and understand why it's off.
 // If no model is loaded yet we don't know, so leave enabled.
 const supportsImageEdit = computed<boolean>(() => {
+  // "none" = sd.cpp accepts ref images for the whole family, but the
+  // released weights were not trained to edit (Z-Image Turbo). A file name
+  // with "omni" (Z-Image Omni) is the editing variant and stays enabled.
+  if (currentArchPreset.value?.imageEditMode === 'none' &&
+      !/omni|edit/i.test(store.modelName ?? '')) return false
   // Server-authoritative flag takes precedence when a model is loaded.
   if (store.modelLoaded && store.supportsRefImageConditioning) return true
   const preset = currentArchPreset.value

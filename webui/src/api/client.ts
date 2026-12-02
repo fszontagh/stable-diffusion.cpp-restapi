@@ -1670,7 +1670,7 @@ export interface ArchitecturePreset {
   requiredComponents: Record<string, string>
   optionalComponents: Record<string, string>
   loadOptions: Record<string, unknown>
-  imageEditMode?: 'ref_images' | 'init_image'
+  imageEditMode?: 'ref_images' | 'init_image' | 'none'
   videoModel?: boolean
   generationDefaults: Record<string, unknown>
   match?: ArchitectureMatchRule

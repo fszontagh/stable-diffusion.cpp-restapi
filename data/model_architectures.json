@@ -1457,7 +1457,7 @@
         "flash_attn": true,
         "vae_conv_direct": true
       },
-      "imageEditMode": "ref_images",
+      "imageEditMode": "none",
       "generationDefaults": {
         "cfg_scale": 1.0,
         "distilled_guidance": 3.5,
