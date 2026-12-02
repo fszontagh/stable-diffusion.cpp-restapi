@@ -631,7 +631,7 @@ async function downloadArchEntry(preset: ArchitecturePreset, entry: Architecture
           </p>
           <p v-if="openPreset.description" class="arch-description">{{ openPreset.description }}</p>
 
-          <ArchLoadBar :preset="openPreset" class="arch-load-bar" target="models" @navigate="openArchId = null" />
+          <ArchLoadBar :preset="openPreset" class="arch-load-bar" target="models" @navigate="openArchId = null" @download="downloadArchEntry(openPreset, $event)" />
 
           <div class="details-grid">
             <section v-if="settingRows(openPreset.generationDefaults, genLabels).length" class="details-section">

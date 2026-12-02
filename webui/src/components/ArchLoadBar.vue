@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import type { ArchitecturePreset } from '../api/client'
+import type { ArchitectureDownload, ArchitecturePreset } from '../api/client'
 import { useAppStore } from '../stores/app'
 import { archReadiness, buildLoadPrefill } from '../composables/archReadiness'
 import { setLoadPrefill, loadPagePath } from '../composables/loadPrefill'
@@ -16,7 +16,7 @@ const props = defineProps<{
   compact?: boolean
   target?: 'load' | 'models'
 }>()
-const emit = defineEmits<{ navigate: [] }>()
+const emit = defineEmits<{ navigate: []; download: [entry: ArchitectureDownload] }>()
 
 const store = useAppStore()
 const router = useRouter()
@@ -25,6 +25,13 @@ const mainName = ref<string | null>(null)
 watch(() => props.preset.id, () => { mainName.value = null })
 
 const readiness = computed(() => archReadiness(props.preset, store.models, mainName.value))
+
+// Catalog file that would fill a missing component: the recommended entry,
+// else the first one listed for that slot.
+function downloadFor(key: string): ArchitectureDownload | null {
+  const entries = (props.preset.downloads ?? []).filter(e => e.component === key)
+  return entries.find(e => e.recommended) ?? entries[0] ?? null
+}
 
 function openLoad() {
   if (props.target === 'models') {
@@ -77,7 +84,16 @@ function openLoad() {
           {{ c.file }}<span v-if="c.source === 'suggested'" class="comp-hint"> (by name)</span>
         </span>
         <span v-else-if="!c.supported" class="arch-load-missing">not supported by the load form</span>
-        <span v-else-if="c.required" class="arch-load-missing">missing</span>
+        <span v-else-if="c.required" class="arch-load-missing">
+          missing
+          <button
+            v-if="downloadFor(c.key)"
+            type="button"
+            class="btn btn-secondary btn-sm comp-download"
+            :title="downloadFor(c.key)!.label"
+            @click="emit('download', downloadFor(c.key)!)"
+          >Download</button>
+        </span>
         <span v-else class="comp-hint">not found (optional)</span>
       </li>
     </ul>
@@ -168,6 +184,10 @@ function openLoad() {
 
 .comp-hint {
   color: var(--text-secondary);
+}
+
+.comp-download {
+  margin-left: 8px;
 }
 
 .compact-missing {
