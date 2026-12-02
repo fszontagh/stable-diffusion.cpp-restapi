@@ -6189,6 +6189,18 @@
           "notes": "Original precision. Comfy-Org repackage of the BRIA AI weights (the original briaai repos are gated and ship as sharded diffusers folders). Needs a lot of VRAM; use max_vram or the INT8 file on smaller GPUs."
         },
         {
+          "target_type": "diffusion",
+          "component": "diffusion",
+          "source": "huggingface",
+          "repo_id": "vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF",
+          "subfolder": "Fibo2",
+          "id": "diffusion-q8",
+          "label": "Fibo 2.0 Dev (Q8_0 GGUF, ~9.4 GB)",
+          "filename": "dev/fibo2_dev-Q8_0.gguf",
+          "size_bytes": 9354461696,
+          "notes": "Near-lossless 8-bit GGUF of the BRIA AI weights (community conversion, not gated). Runs on any sd.cpp build, unlike the INT8 convrot file. Not loaded here yet: if it fails, use the INT8 or BF16 file."
+        },
+        {
           "id": "vae",
           "label": "FLUX.2 VAE (flux2-vae.safetensors)",
           "component": "vae",
@@ -6330,6 +6342,18 @@
           "filename": "diffusion_models/fibo2_edit_turbo_bf16.safetensors",
           "size_bytes": 16452934194,
           "notes": "Original precision. Comfy-Org repackage of the BRIA AI weights (the original briaai repos are gated and ship as sharded diffusers folders). Needs a lot of VRAM; use max_vram or the INT8 file on smaller GPUs."
+        },
+        {
+          "target_type": "diffusion",
+          "component": "diffusion",
+          "source": "huggingface",
+          "repo_id": "vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF",
+          "subfolder": "Fibo2",
+          "id": "diffusion-q8",
+          "label": "Fibo 2.0 Edit Turbo (Q8_0 GGUF, ~9.4 GB)",
+          "filename": "turbo/fibo2_edit_turbo-Q8_0.gguf",
+          "size_bytes": 9354461696,
+          "notes": "Near-lossless 8-bit GGUF of the BRIA AI weights (community conversion, not gated). Runs on any sd.cpp build, unlike the INT8 convrot file. Not loaded here yet: if it fails, use the INT8 or BF16 file."
         },
         {
           "id": "vae",
